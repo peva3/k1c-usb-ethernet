@@ -39,39 +39,51 @@ automatically. When the adapter comes back, Ethernet becomes primary again.
 
 ## Install (step by step)
 
+The primary method assumes you already have SSH access to the printer over
+Wi-Fi. You log in to the printer and download the release directly there, so
+you do not need to download anything or use `scp` on your computer.
+
 The examples use `PRINTER_IP` for the printer's current Wi-Fi IP address
 (for example `192.168.1.50`). Replace it with your printer's IP.
 
-### 1. Download the runtime package on your computer
+### 1. Log in to the printer over Wi-Fi
 
-From the [latest release](https://github.com/peva3/k1c-usb-ethernet/releases/latest),
-download `k1c-usb-ethernet-v0.2.0-runtime.tar.gz`.
-
-Or with PowerShell / macOS / Linux terminal:
-
-```sh
-curl -L -o k1c-usb-ethernet-v0.2.0-runtime.tar.gz \
-  https://github.com/peva3/k1c-usb-ethernet/releases/download/v0.2.0/k1c-usb-ethernet-v0.2.0-runtime.tar.gz
-```
-
-### 2. Copy it to the printer
-
-```sh
-scp k1c-usb-ethernet-v0.2.0-runtime.tar.gz root@PRINTER_IP:/tmp/
-```
-
-Enter the printer's root password when prompted. On Windows 10/11, `curl.exe`
-and `scp` are included; run the commands in PowerShell.
-
-### 3. Log in to the printer
+From your computer's terminal (PowerShell, macOS Terminal, or Linux shell):
 
 ```sh
 ssh root@PRINTER_IP
 ```
 
-### 4. Unpack and install
+Enter the printer's root password when prompted. All remaining commands in
+this section run on the printer.
 
-Run these commands on the printer:
+### 2. Download the runtime package on the printer
+
+```sh
+cd /tmp
+rm -f k1c-usb-ethernet-v0.2.0-runtime.tar.gz
+python3 -c "import urllib.request; urllib.request.urlretrieve('https://github.com/peva3/k1c-usb-ethernet/releases/download/v0.2.0/k1c-usb-ethernet-v0.2.0-runtime.tar.gz', '/tmp/k1c-usb-ethernet-v0.2.0-runtime.tar.gz')"
+ls -l k1c-usb-ethernet-v0.2.0-runtime.tar.gz
+```
+
+The stock K1C/K1SE firmware includes `python3` with HTTPS support, which
+downloads directly from GitHub. The built-in `wget` is an older BusyBox build
+that cannot complete GitHub's TLS handshake, so use the `python3` command
+above rather than `wget`.
+
+Optionally verify the download:
+
+```sh
+sha256sum k1c-usb-ethernet-v0.2.0-runtime.tar.gz
+```
+
+Expected SHA-256:
+
+```text
+06dd3fb94abaf2b88a80ac44dcade193545467d7a1f7ebe6571b99940b5ca66b
+```
+
+### 3. Unpack and install
 
 ```sh
 cd /tmp
@@ -97,7 +109,7 @@ upgrading from an older package, uninstall the old one first:
 
 Then run `sh install.sh --enable-boot` again.
 
-### 5. Start it
+### 4. Start it
 
 Either reboot the printer:
 
@@ -119,7 +131,7 @@ adapter also works.
 Wait about 15-30 seconds after starting, then reconnect over SSH using the
 printer's existing Wi-Fi IP (it still works).
 
-### 6. Verify
+### 5. Verify
 
 ```sh
 cd /usr/data/k1c-usb-ethernet/vendor-native-known-good
@@ -145,6 +157,21 @@ Fluidd/Mainsail/Moonraker just like the Wi-Fi address.
 
 That is it. You can now unplug/plug the USB Ethernet cable or adapter and the
 watcher will switch between Ethernet-primary and Wi-Fi fallback automatically.
+
+### Alternative: copy the package from your computer
+
+Use this only if the printer cannot download from GitHub (for example, no
+internet access or a restricted network). Download
+`k1c-usb-ethernet-v0.2.0-runtime.tar.gz` from the
+[latest release](https://github.com/peva3/k1c-usb-ethernet/releases/latest) on
+your computer, then copy it to the printer:
+
+```sh
+scp k1c-usb-ethernet-v0.2.0-runtime.tar.gz root@PRINTER_IP:/tmp/
+```
+
+Then log in to the printer (`ssh root@PRINTER_IP`) and continue from step 3
+("Unpack and install") above.
 
 ## Supported adapters
 
