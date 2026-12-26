@@ -1,0 +1,8 @@
+dist/
+*.tar.gz
+*.zip
+*.log
+package/state/
+package/.package-owned
+.DS_Store
+Thumbs.db

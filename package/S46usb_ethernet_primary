@@ -1,0 +1,38 @@
+#!/bin/sh
+
+PACKAGE_DIR=/usr/data/k1c-usb-ethernet/vendor-native-known-good
+LOG_FILE="$PACKAGE_DIR/primary-ethernet-boot.log"
+
+log() {
+  printf '%s boot-primary[%s] %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$$" "$*" >> "$LOG_FILE"
+}
+
+start_background() {
+  # primary-watch.sh loads the module manifest immediately (so hot-plugged
+  # adapters can bind later) and starts Ethernet-primary mode whenever a USB
+  # Ethernet interface has carrier. It is chipset-agnostic.
+  nohup "$PACKAGE_DIR/primary-watch.sh" >> "$LOG_FILE" 2>&1 &
+  log "watcher launch requested pid=$!"
+}
+
+case "${1:-start}" in
+  start)
+    log "start requested"
+    start_background
+    ;;
+  stop)
+    log "stop requested"
+    "$PACKAGE_DIR/stop-primary-ethernet.sh" >> "$LOG_FILE" 2>&1
+    log "stop complete"
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "usage: $0 {start|stop|restart}" >&2
+    exit 2
+    ;;
+esac
+
+exit 0
